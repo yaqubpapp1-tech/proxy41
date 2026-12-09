@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="margin:0;background:#111;color:#eee;font:16px sans-serif;text-align:center"><p id="s">Score 0</p><canvas width="300" height="300" style="border:1px solid #555;max-width:100%"></canvas><div></div>
+<script>const x=document.querySelector('canvas').getContext('2d');let b,d,f,n;const reset=()=>{b=[[7,7]];d=[1,0];n=d;f=[11,7]};
+const turn=(a,c)=>{if(a!==-d[0]||c!==-d[1])n=[a,c]};const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+onkeydown=e=>{if(K[e.key]){e.preventDefault();turn(...K[e.key])}};for(const k in K){const q=document.createElement('button');q.textContent=k.slice(5);q.onclick=()=>turn(...K[k]);document.querySelector('div').append(q)}
+reset();setInterval(()=>{d=n;const h=[b[0][0]+d[0],b[0][1]+d[1]];if(h.some(v=>v<0||v>14)||b.some(p=>p+''===h+''))return reset();b.unshift(h);if(h+''===f+''){do f=[Math.random()*15|0,Math.random()*15|0];while(b.some(p=>p+''===f+''))}else b.pop();
+x.clearRect(0,0,300,300);x.fillStyle='#e66';x.fillRect(f[0]*20,f[1]*20,19,19);x.fillStyle='#6e9';b.forEach(p=>x.fillRect(p[0]*20,p[1]*20,19,19));s.textContent='Score '+(b.length-1)},140)</script>
