@@ -1,5 +1,5 @@
 let tabs=[{h:[],i:-1,id:1}],t=0,uid=1;const frames=new Map();
-const BLOCKS=['google.com','youtube.com','reddit.com','duckduckgo.com','discord.com','github.com','x.com','instagram.com','facebook.com','nytimes.com'];
+const BLOCKS=[];
 const cur=()=>tabs[t].h[tabs[t].i]||'';
 const blocked=u=>{const h=new URL(u).hostname;return BLOCKS.some(b=>h===b||h.endsWith('.'+b))};
 function url(s){s=s.trim();if(!s)return'';if(!/^https?:\/\//i.test(s))s=/^[^\s]+\.[^\s]+$/.test(s)?'https://'+s:'https://duckduckgo.com/?q='+encodeURIComponent(s);try{const u=new URL(s);return u.origin===location.origin&&u.protocol!=='file:'?'':u.href}catch{return''}}
