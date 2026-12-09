@@ -54,7 +54,7 @@ dialog{width:min(900px,96vw);border:0;border-radius:18px;background:var(--panel)
 <h3>Adjust the current theme</h3><div class="row"><label>Accent <input type="color" id="accent"></label><label>Background <input type="range" id="dim" min="0" max="100"></label><label>Wallpaper <input type="file" id="wall" accept="image/*"></label><button id="nowall">Remove wallpaper</button></div>
 <div class="row"><label><input type="checkbox" id="anim"> Weather and particles</label></div><div class="row"><input id="cname" placeholder="Name your theme" aria-label="Theme name"><button id="csave">Save custom theme</button><button id="clear">Clear saved data</button></div></section>
 </main>
-<dialog id="dlg"><div class="row"><b id="dname"></b><a class="go" id="dext" target="_blank" rel="noopener">Open in new tab</a><button id="dclose">Close</button></div><p id="dstate" role="status"></p><iframe id="dframe" title="Game" allow="fullscreen"></iframe></dialog><footer><div class="player"><div id="cover"></div><span id="now">Nothing playing</span><button id="prev" aria-label="Previous">⏮</button><button id="pp">Play</button><button id="next" aria-label="Next">⏭</button><input id="vol" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume"><button id="exp">Playlist</button></div>
+<dialog id="dlg"><div class="row"><b id="dname"></b><a class="go" id="dext" target="_blank" rel="noopener">Open in new tab</a><button id="dclose">Close</button></div><p id="dstate" role="status"></p><iframe id="dframe" title="Website" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock" allow="fullscreen"></iframe></dialog><footer><div class="player"><div id="cover"></div><span id="now">Nothing playing</span><button id="prev" aria-label="Previous">⏮</button><button id="pp">Play</button><button id="next" aria-label="Next">⏭</button><input id="vol" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume"><button id="exp">Playlist</button></div>
 <div id="more" hidden><div class="row"><input type="range" id="seek" value="0" aria-label="Seek"><input type="file" id="files" accept="audio/*" multiple></div><div class="row" id="list"></div></div><audio id="au"></audio></footer>
 <script src="catalog.js"></script><script src="browser.js"></script><script>
 const $=id=>document.getElementById(id);
@@ -65,14 +65,13 @@ const btn=(t,f,on)=>{const b=document.createElement('button');b.type='button';b.
 const parse=s=>s.split(';').map(x=>x.split('|'));
 let played=load('played',[]),opened=load('opened',[]);
 function launch(x){const game=games.includes(x),list=[x.name,...(game?played:opened).filter(n=>n!==x.name)].slice(0,6);if(game){played=list;save('played',list)}else{opened=list;save('opened',list)}draw();
-if(x.mode==='external')return void window.open(x.url,'_blank','noopener');
-$('dname').textContent=x.name;$('dext').href=x.url;$('dstate').textContent='Loading… If it stays blank, open it in a new tab.';$('dframe').onload=()=>$('dstate').textContent='';$('dframe').src=x.url;$('dlg').showModal()}
+$('dname').textContent=x.name;$('dext').href=x.page||x.url;$('dstate').textContent='Loading… If it stays blank or refuses to connect, use Open in new tab.';$('dframe').onload=()=>$('dstate').textContent='';$('dframe').src=x.url;$('dlg').showModal()}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';e.textContent=text||'';return e};
 function card(x){const n=x.name,d=el('div','card'),art=el('div','art');art.style.setProperty('--h',[...n].reduce((h,c)=>h+c.charCodeAt(0)*7,0)%360);art.append(el('span','',n[0]));
 // Optional artwork: thumbs/<name>.webp. Removed if the file is absent.
 const img=el('img');img.alt='';img.loading='lazy';img.onerror=()=>img.remove();img.src='thumbs/'+n.toLowerCase().replace(/ /g,'-')+'.webp';art.append(img);
-const row=el('div','row');row.append(btn(games.includes(x)?'Play':'Open',()=>launch(x),true),btn(fav.includes(n)?'★':'☆',()=>{fav=fav.includes(n)?fav.filter(v=>v!==n):[...fav,n];save('fav',fav);draw()}));row.lastChild.ariaLabel='Favorite '+n;
-d.append(art,el('b','',n),el('small','',x.cat+' ('+x.mode+'). '+x.desc),row);return d}
+const row=el('div','row');row.append(btn(x.label||(games.includes(x)?'Play':'Open'),()=>launch(x),true),btn(fav.includes(n)?'★':'☆',()=>{fav=fav.includes(n)?fav.filter(v=>v!==n):[...fav,n];save('fav',fav);draw()}));row.lastChild.ariaLabel='Favorite '+n;
+d.append(art,el('b','',n),el('small','',x.cat+'. '+x.desc),row);return d}
 function visit(u){recent=[u,...recent.filter(x=>x!==u)].slice(0,6);save('recent',recent);draw()}
 function catalog(data,q,c,l){l.replaceChildren(...data.filter(x=>x.name.toLowerCase().includes(q.value.toLowerCase())&&(c.value==='All'||x.cat===c.value)).map(card));if(!l.children.length)l.textContent='No matches.'}
 function recents(id,names,data){$(id).replaceChildren(...names.map(n=>data.find(x=>x.name===n)).filter(Boolean).map(x=>btn(x.name,()=>launch(x))));if(!names.length)$(id).textContent='Nothing yet.'}
