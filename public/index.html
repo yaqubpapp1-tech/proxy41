@@ -66,9 +66,9 @@ const btn=(t,f,on)=>{const b=document.createElement('button');b.type='button';b.
 const parse=s=>s.split(';').map(x=>x.split('|'));
 let played=load('played',[]),opened=load('opened',[]);
 function launch(x){const game=games.includes(x),list=[x.name,...(game?played:opened).filter(n=>n!==x.name)].slice(0,6);if(game){played=list;save('played',list)}else{opened=list;save('opened',list)}draw();
-// External destinations open directly in a normal tab; only approved embeds and hosted games use the in-site dialog.
-if(x.mode==='external'){window.open(x.url,'_blank','noopener,noreferrer');return}
-$('dname').textContent=x.name;$('dext').href=x.page||x.url;$('dstate').textContent='Loading… If it stays blank or refuses to connect, use Open in new tab.';$('dframe').onload=()=>$('dstate').textContent='';$('dframe').src=x.url;$('dlg').showModal()}
+// Open every game/app in YAQUB's own iframe dialog. Avoid window.open('about:blank')
+// popups, which can be left blank by mobile browsers and in-app webviews.
+$('dname').textContent=x.name;$('dext').href=x.page||x.url;$('dstate').textContent='Loading… If this site blocks embedding, use Open in new tab.';$('dframe').onload=()=>$('dstate').textContent='';$('dframe').src=x.url;$('dlg').showModal()}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';e.textContent=text||'';return e};
 function card(x){const n=x.name,d=el('div','card'),art=el('div','art');art.style.setProperty('--h',[...n].reduce((h,c)=>h+c.charCodeAt(0)*7,0)%360);art.append(el('span','',n[0]));
 // Optional artwork: thumbs/<name>.webp. Removed if the file is absent.
