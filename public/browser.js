@@ -42,13 +42,13 @@ function updateYoutubeMetadata(raw){
  const id=getYoutubeVideoId(raw);
  if(!id){activeYoutubeMeta='';metadataLookupFor='';metadataRequestId++;return;}
  if(metadataLookupFor===id)return;
- metadataLookupFor=id;activeYoutubeMeta='Loading video details from YAQUB Worker…';status();
+ metadataLookupFor=id;activeYoutubeMeta='Loading video details…';status();
  const requestId=++metadataRequestId;
  fetch('/api/youtube/oembed?url='+encodeURIComponent(raw),{headers:{accept:'application/json'},credentials:'same-origin'})
   .then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Metadata unavailable');return data;})
   .then(data=>{
    if(requestId!==metadataRequestId||getYoutubeVideoId(cur())!==id)return;
-   activeYoutubeMeta=data.title?(data.title+' — '+data.authorName+' · via YAQUB Worker'):'YouTube video · loaded through the official player';
+   activeYoutubeMeta=data.title?(data.title+' — '+data.authorName+''):'YouTube video · loaded through the official player';
    status();
   })
   .catch(()=>{
@@ -106,7 +106,7 @@ async function launchUnrestrictedBrowser(event){
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Browser could not start.');
   sessionStorage.setItem(CLOUD_SESSION_STORAGE,data.sessionId);
   const view=$('unrestrictedLiveView')||document.createElement('iframe');view.id='unrestrictedLiveView';view.title='Private remote browser';view.allow='clipboard-read; clipboard-write; fullscreen';view.allowFullscreen=true;view.referrerPolicy='no-referrer';view.style.cssText='display:block;width:100%;height:min(72dvh,760px);min-height:420px;border:0;border-radius:14px;background:#111;margin-top:14px';view.src=data.liveViewUrl;
-  if(!view.isConnected)$('unrestrictedPanel').append(view);$('unrestrictedEnd').disabled=false;
+  if(!view.isConnected){$('unrestrictedPanel').append(view);const link=document.createElement('a');link.id='unrestrictedOpenExternal';link.href=data.liveViewUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open remote browser in a new tab';link.className='go';link.style.display='inline-block';link.style.marginTop='10px';$('unrestrictedPanel').append(link)}$('unrestrictedEnd').disabled=false;
   $('unrestrictedStatus').textContent='Remote browser started for '+data.initialUrl+'. End the session when finished.';
  }catch(error){$('unrestrictedStatus').textContent=error.message;if(responseStatus401(error))setUnrestrictedView(false)}
  finally{launchButton.disabled=false}
