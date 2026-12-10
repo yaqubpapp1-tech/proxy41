@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヤークーブ (YAQUB)</title><meta name="description" content="ヤークーブ (YAQUB): games, apps, browser and music."><link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27><text y=%2726%27 font-size=%2728%27>ヤ</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Cormorant+Garamond:wght@600&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proxy Hub</title><meta name="description" content="A responsive hub for web apps, games, and browsing.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#08090c;--panel:#14161c;--ink:#f4f5f7;--mute:#a4a9b6;--a:#e8b65a;--display:Inter;--line:#ffffff14}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif;padding:0 0 96px 72px}
@@ -28,35 +28,32 @@ footer{position:fixed;left:84px;right:12px;bottom:12px;border-radius:18px;paddin
 .player{display:flex;gap:10px;align-items:center}#cover{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--a),var(--panel));flex:none}#now{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#more{padding-top:12px}#more input{flex:1}
 @media(max-width:700px){body{padding-left:0}nav{inset:auto 0 0 0;width:auto;flex-direction:row;padding:6px;overflow-x:auto;justify-content:space-between}footer{left:8px;right:8px;bottom:70px}body{padding-bottom:170px}header b,#vol{display:none}header,main{padding-left:14px;padding-right:14px}.feature>:first-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#word,.hero:after,#splash,header b{font-family:"Zen Old Mincho","Noto Serif JP",serif;white-space:nowrap}header b{letter-spacing:.08em}
-#word{position:fixed;right:2vw;bottom:100px;z-index:-1;pointer-events:none;font-size:17vw;line-height:1;color:var(--wm);opacity:.17;text-shadow:0 0 40px var(--wm)}
-.hero{position:relative;overflow:hidden;isolation:isolate}.hero:after{content:"ヤークーブ";position:absolute;z-index:-1;right:24px;top:20px;font-size:clamp(34px,9vw,120px);color:var(--wm);opacity:.4;text-shadow:0 0 30px var(--wm)}
-#splash{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg);font-size:12vw;color:var(--a);animation:bye .4s .7s forwards;pointer-events:none}@keyframes bye{to{opacity:0;visibility:hidden}}
+/* Neutral hub styling without repeated brand overlays. */
+.hero{position:relative;overflow:hidden;isolation:isolate}
 #frames{height:64vh;position:relative}#frames iframe{height:100%}#nope{position:absolute;inset:0;z-index:1;background:var(--panel);border-radius:16px;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px}#nope[hidden],iframe[hidden]{display:none}button:disabled{opacity:.35}
 .art img{width:100%;height:100%;object-fit:cover;grid-area:1/1;border-radius:inherit}.art span{grid-area:1/1}
 dialog{width:min(900px,96vw);border:0;border-radius:18px;background:var(--panel);color:var(--ink)}dialog iframe{height:70vh}
-@media(max-width:700px){#word{writing-mode:vertical-rl;font-size:15vw;right:4px;bottom:180px}header b{display:none}.hero:after{font-size:34px}}
+@media(max-width:700px){.hero{min-height:260px;padding:24px}main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}header{padding-top:calc(12px + env(safe-area-inset-top))}dialog{width:100vw;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:12px;padding-top:calc(12px + env(safe-area-inset-top))}dialog iframe{height:calc(100dvh - 120px);min-height:55vh}#frames{height:calc(100dvh - 280px);min-height:320px}#frames iframe{height:100%}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
 </style></head><body>
-<div id="scene"></div><canvas id="fx"></canvas><div id="word" aria-hidden="true">ヤークーブ</div><div id="splash">ヤークーブ</div><nav id="nav"></nav><header><b>ヤークーブ</b><form id="hf"><input id="hq" placeholder="Search the web or type an address" aria-label="Search or address"></form></header>
+<div id="scene"></div><canvas id="fx"></canvas><nav id="nav"></nav><header><form id="hf"><input id="hq" placeholder="Search the web or type an address" aria-label="Search or address"></form></header>
 <main>
-<section id="Home"><div class="hero" id="hero"><h2 id="hname"></h2><p id="hdesc"></p><div class="row"><button class="on" data-go="Browser">Open browser</button><button data-go="Games">Games</button><button data-go="AI">Assistant</button><button data-go="Music">Music</button></div></div>
+<section id="Home"><div class="hero" id="hero"><h2 id="hname"></h2><p id="hdesc"></p><div class="row"><button class="on" data-go="Browser">Open browser</button><button data-go="Games">Games</button><button data-go="AI">Assistant</button></div></div>
 <h3>Featured games</h3><div class="grid feature" id="fg"></div><h3>Favorites</h3><div class="grid" id="favs"></div><h3>Featured apps</h3><div class="grid apps" id="fa"></div><h3>Recently played</h3><div class="row" id="played"></div><h3>Recently visited</h3><div class="row" id="recent"></div></section>
 <section id="Browser"><div class="row" id="tabs"></div><form class="row" id="af"><button type="button" id="back" aria-label="Back">←</button><button type="button" id="fwd" aria-label="Forward">→</button><button type="button" id="ref" aria-label="Refresh">↻</button><input id="addr" aria-label="Address" placeholder="https://"><button>Go</button></form>
-<div class="row"><button id="mark">Bookmark</button><button id="dup">Duplicate tab</button><button id="full">Full screen</button><button id="ext">Open outside ヤークーブ</button></div><div class="row" id="marks"></div>
+<div class="row"><button id="mark">Bookmark</button><button id="dup">Duplicate tab</button><button id="full">Full screen</button><button id="ext">Open in new tab</button></div><div class="row" id="marks"></div>
 <p id="status" role="status"></p><div class="frame"><div id="frames"></div><div id="empty"><h2>ヤークーブ</h2><p>New tab. Type an address or search.</p></div><div id="nope" hidden><h2>This site can’t be shown here</h2><p>It blocks embedding.</p><button id="ext2">Open in a new tab</button></div></div></section>
 <section id="Unrestricted"><div id="unrestrictedLogin" class="card" style="max-width:520px;margin:36px auto;padding:28px"><h1>Unrestricted Browser</h1><p>This private browser tab requires a password. Your normal YAQUB tabs remain public.</p><form id="unrestrictedLoginForm" class="row"><input id="unrestrictedPassword" type="password" autocomplete="current-password" placeholder="Enter access password" required style="flex:1;min-width:180px"><button class="on">Unlock browser</button></form><p id="unrestrictedLoginStatus" role="status"></p></div><div id="unrestrictedPanel" hidden><div class="row" style="justify-content:space-between"><div><h1>Unrestricted Browser</h1><p>Remote Chromium · private session · access expires after 8 hours</p></div><button id="unrestrictedLogout">Lock browser</button></div><form id="unrestrictedLaunchForm" class="row"><input id="unrestrictedUrl" placeholder="https://example.com" value="https://www.youtube.com" aria-label="Website address" style="flex:1;min-width:220px"><button class="on">Launch browser</button><button type="button" id="unrestrictedEnd" disabled>End session</button></form><p id="unrestrictedStatus" role="status">Enter a website address and launch your remote browser.</p></div></section>
 <section id="Games"><h1>Games</h1><div class="row"><input id="gq" placeholder="Search games" aria-label="Search games"><select id="gc" aria-label="Category"></select></div><h3>Recently played</h3><div class="row" id="gplayed"></div><div class="grid" id="gl"></div></section>
 <section id="Apps"><h1>Apps</h1><div class="row"><input id="pq" placeholder="Search apps" aria-label="Search apps"><select id="pc" aria-label="Category"></select></div><h3>Recently opened</h3><div class="row" id="opened"></div><div class="grid apps" id="pl"></div></section>
 <section id="AI"><h1>Assistant</h1><p>The assistant isn’t connected yet. It arrives with the Workers AI backend.</p></section>
-<section id="Music"><h1>Music</h1><p>Add audio files you have the right to play. The playlist lasts until you close the page.</p><p>Open the player’s Playlist button to add and pick tracks.</p></section>
+
 <section id="Appearance"><h1>ヤークーブ appearance</h1><div class="row"><input id="tq" placeholder="Search themes" aria-label="Search themes"><select id="tc" aria-label="Theme category"></select></div>
 <div class="row" id="pbar" hidden><span id="pname"></span><button id="apply">Apply theme</button><button id="cancel">Cancel preview</button></div><div class="grid" id="themes"></div>
 <h3>Adjust the current theme</h3><div class="row"><label>Accent <input type="color" id="accent"></label><label>Background <input type="range" id="dim" min="0" max="100"></label><label>Wallpaper <input type="file" id="wall" accept="image/*"></label><button id="nowall">Remove wallpaper</button></div>
 <div class="row"><label><input type="checkbox" id="anim"> Weather and particles</label></div><div class="row"><input id="cname" placeholder="Name your theme" aria-label="Theme name"><button id="csave">Save custom theme</button><button id="clear">Clear saved data</button></div></section>
 </main>
-<dialog id="dlg"><div class="row"><b id="dname"></b><a class="go" id="dext" target="_blank" rel="noopener">Open in new tab</a><button id="dclose">Close</button></div><p id="dstate" role="status"></p><iframe id="dframe" title="Website" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock" allow="fullscreen"></iframe></dialog><footer><div class="player"><div id="cover"></div><span id="now">Nothing playing</span><button id="prev" aria-label="Previous">⏮</button><button id="pp">Play</button><button id="next" aria-label="Next">⏭</button><input id="vol" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume"><button id="exp">Playlist</button></div>
-<div id="more" hidden><div class="row"><input type="range" id="seek" value="0" aria-label="Seek"><input type="file" id="files" accept="audio/*" multiple></div><div class="row" id="list"></div></div><audio id="au"></audio></footer>
+<dialog id="dlg"><div class="row"><b id="dname"></b><a class="go" id="dext" target="_blank" rel="noopener">Open in new tab</a><button id="dclose">Close</button></div><p id="dstate" role="status"></p><iframe id="dframe" title="Website" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></dialog>
 <script src="catalog.js"></script><script src="browser.js"></script><script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('nx-'+k))??d}catch{return d}};
@@ -68,7 +65,7 @@ let played=load('played',[]),opened=load('opened',[]);
 function launch(x){const game=games.includes(x),list=[x.name,...(game?played:opened).filter(n=>n!==x.name)].slice(0,6);if(game){played=list;save('played',list)}else{opened=list;save('opened',list)}draw();
 // Open every game/app in YAQUB's own iframe dialog. Avoid window.open('about:blank')
 // popups, which can be left blank by mobile browsers and in-app webviews.
-$('dname').textContent=x.name;$('dext').href=x.page||x.url;$('dstate').textContent='Loading… If this site blocks embedding, use Open in new tab.';$('dframe').onload=()=>$('dstate').textContent='';$('dframe').src=x.url;$('dlg').showModal()}
+$('dname').textContent=x.name;$('dext').href=x.page||x.url;$('dstate').textContent='Loading… Some sites block embedding. If it stays blank, use Open in new tab.';clearTimeout(window.__hubFrameTimer);$('dframe').onload=()=>{clearTimeout(window.__hubFrameTimer);$('dstate').textContent='If the page is blank, this site may block embedded viewing. Use Open in new tab.'};$('dframe').src=x.url;$('dlg').showModal();window.__hubFrameTimer=setTimeout(()=>$('dstate').textContent='Still waiting. This site may block embedded viewing on mobile. Try Open in new tab.',9000)}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';e.textContent=text||'';return e};
 function card(x){const n=x.name,d=el('div','card'),art=el('div','art');art.style.setProperty('--h',[...n].reduce((h,c)=>h+c.charCodeAt(0)*7,0)%360);art.append(el('span','',n[0]));
 // Optional artwork: thumbs/<name>.webp. Removed if the file is absent.
@@ -84,18 +81,12 @@ recents('played',played,games);recents('gplayed',played,games);recents('opened',
 $('recent').replaceChildren(...recent.map(u=>btn(u,()=>openIn(u))));$('marks').replaceChildren(...marks.map(u=>btn(u,()=>go(u))))}
 for(const[d,c]of[[games,$('gc')],[apps,$('pc')]])['All',...new Set(d.map(x=>x.cat))].forEach(x=>c.add(new Option(x)));
 ['gq','gc','pq','pc'].forEach(i=>$(i).oninput=draw);
-$('dclose').onclick=()=>$('dlg').close();$('dlg').onclose=()=>$('dframe').src='about:blank';
-const pages=['Home','Browser','Unrestricted','Games','Apps','AI','Music','Appearance'];
+$('dclose').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{clearTimeout(window.__hubFrameTimer);$('dframe').src='about:blank'};
+const pages=['Home','Browser','Unrestricted','Games','Apps','AI','Appearance'];
 function show(p){pages.forEach(x=>{$(x).classList.toggle('on',x===p);$('n'+x).classList.toggle('on',x===p)});if(p==='Unrestricted'&&typeof checkUnrestrictedAccess==='function')checkUnrestrictedAccess()}
-const icons=['M3 11l9-8 9 8v10H3z','M3 12a9 9 0 1018 0 9 9 0 10-18 0M3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18','M4 7h16v13H4zM8 7V4h8v3M8 12h8','M7 8h10a5 5 0 010 10l-3-3h-4l-3 3A5 5 0 017 8M8 11v3M6.500 12.500h3','M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z','M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0M20 16a3 3 0 11-6 0 3 3 0 016 0','M12 3a9 9 0 100 18c3 0 0-4 3-4h3c5 0 3-14-6-14M7 11h.1M11 7h.1M16 9h.1'];
+const icons=['M3 11l9-8 9 8v10H3z','M3 12a9 9 0 1018 0 9 9 0 10-18 0M3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18','M4 7h16v13H4zM8 7V4h8v3M8 12h8','M7 8h10a5 5 0 010 10l-3-3h-4l-3 3A5 5 0 017 8M8 11v3M6.500 12.500h3','M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z','M12 3a9 9 0 100 18c3 0 0-4 3-4h3c5 0 3-14-6-14M7 11h.1M11 7h.1M16 9h.1'];
 pages.forEach((p,i)=>{const b=btn('',()=>show(p));b.id='n'+p;b.title=p;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${p==='Appearance'?'Themes':p==='Unrestricted'?'Unrestricted':p}`;$('nav').append(b)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-let tracks=[],ti=0;const au=$('au');
-function play(i){if(!tracks.length){$('more').hidden=false;return}ti=(i+tracks.length)%tracks.length;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(tracks[ti]);au.play();$('now').textContent=tracks[ti].name}
-$('files').onchange=e=>{tracks=[...e.target.files];$('list').replaceChildren(...tracks.map((f,i)=>btn(f.name,()=>play(i))))};
-$('pp').onclick=()=>!au.src?play(0):au.paused?au.play():au.pause();au.onplay=()=>$('pp').textContent='Pause';au.onpause=()=>$('pp').textContent='Play';au.onended=()=>play(ti+1);
-$('prev').onclick=()=>play(ti-1);$('next').onclick=()=>play(ti+1);$('vol').oninput=e=>au.volume=e.target.value;$('exp').onclick=()=>$('more').hidden=!$('more').hidden;
-au.ontimeupdate=()=>$('seek').value=au.currentTime/au.duration*100||0;$('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration};
 // name|description|category|background|surface|accent|glow|effect|serif
 const themes=`New York — 2:17 AM|Wet asphalt and sodium light.|City|#08090c|#15161c|#e8b65a|#4a3a22|rain
 Tokyo — Afterglow|Rose light after the rain.|City|#0d0710|#1d1222|#ee7fb0|#55204a|rain
