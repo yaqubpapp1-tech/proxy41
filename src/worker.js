@@ -245,7 +245,7 @@ async function hasUnrestrictedSession(request, env) {
   const key = await sessionSigningKey(env);
   if (!key) return false;
   const cookie = request.headers.get('cookie') || '';
-  const token = cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith('yaqub_unrestricted='))?.slice('yaqub_unrestricted='.length) || '';
+  const token = cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith('proxyhub_private='))?.slice('proxyhub_private='.length) || '';
   const [payload, signature, extra] = token.split('.');
   if (!payload || !signature || extra) return false;
   try {
@@ -271,7 +271,7 @@ async function unrestrictedLogin(request, env) {
   const token = await makeUnrestrictedToken(env);
   if (!token) return json({ error: 'Could not create a secure session.' }, 500);
   return json({ ok: true, expiresInSeconds: 28800 }, 200, {
-    'set-cookie': `yaqub_unrestricted=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`,
+    'set-cookie': `proxyhub_private=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`,
   });
 }
 
@@ -282,7 +282,7 @@ async function unrestrictedStatus(request, env) {
 
 async function unrestrictedLogout() {
   return json({ ok: true }, 200, {
-    'set-cookie': 'yaqub_unrestricted=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0',
+    'set-cookie': 'proxyhub_private=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0',
   });
 }
 
@@ -369,7 +369,7 @@ export default {
     const requestUrl = new URL(request.url);
 
     if (requestUrl.pathname === '/api/health') {
-      return json({ ok: true, service: 'YAQUB Worker', proxyMode: 'restricted', youtubeMetadata: true });
+      return json({ ok: true, service: 'Proxy Hub Worker', proxyMode: 'restricted', youtubeMetadata: true });
     }
 
     if (requestUrl.pathname === '/api/youtube/oembed') {
