@@ -56,7 +56,7 @@ function updateYoutubeMetadata(raw){
    activeYoutubeMeta='YouTube official player · video details unavailable';status();
   });
 }
-function tabFrame(x){let f=frames.get(x.id);if(!f){f=document.createElement('iframe');f.title='Page';f.sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.onload=()=>{clearTimeout(f.timer);f.state='';if(tabs[t].id===x.id)status()};frames.set(x.id,f);$('frames').append(f)}return f}
+function tabFrame(x){let f=frames.get(x.id);if(!f){f=document.createElement('iframe');f.title='Page';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.onload=()=>{clearTimeout(f.timer);f.state='';if(tabs[t].id===x.id)status()};frames.set(x.id,f);$('frames').append(f)}return f}
 function status(){const u=cur(),f=frames.get(tabs[t].id);$('status').textContent=!u?'':activeYoutubeMeta&&getYoutubeVideoId(u)?activeYoutubeMeta:blocked(u)?'':f?.state||'Blank page? The site may block embedding. Use “Open outside”.'}
 function render(){const x=tabs[t],u=cur();$('addr').value=u;$('empty').hidden=!!u;const no=!!u&&blocked(u);$('nope').hidden=!no;
  if(no){const h=new URL(u).hostname.toLowerCase(),p=$('nope').querySelector('p');p.textContent=(h==='poki.com'||h.endsWith('.poki.com'))?'Poki does not provide a general-purpose embedded version of its full website here. Open Poki in a new tab to play.':'YouTube pages cannot be browsed as a full website inside this frame. Paste a video or Shorts link to use the official embedded player, or open YouTube in a new tab.'}
@@ -68,7 +68,7 @@ function go(s){const u=url(s);if(!u)return;const x=tabs[t];x.h=[...x.h.slice(0,x
 function openIn(s){show('Browser');go(s)}
 const outside=()=>cur()&&window.open(cur(),'_blank','noopener');
 
-const CLOUD_SESSION_STORAGE='yaqub-unrestricted-browser-session';
+const CLOUD_SESSION_STORAGE='proxyhub-private-browser-session';
 function normalizeRemoteAddress(value){
  let raw=String(value||'').trim();if(!raw)return'';
  if(!/^https?:\/\//i.test(raw))raw='https://'+raw;
@@ -99,16 +99,17 @@ async function launchUnrestrictedBrowser(event){
  event.preventDefault();
  const destination=normalizeRemoteAddress($('unrestrictedUrl').value);
  if(!destination){$('unrestrictedStatus').textContent='Enter a valid public HTTPS website address.';return}
- const popup=window.open('about:blank','_blank');
- if(!popup){$('unrestrictedStatus').textContent='Allow pop-ups for YAQUB, then try again.';return}
- popup.opener=null;$('unrestrictedLaunchForm').querySelector('button[type="submit"]').disabled=true;$('unrestrictedStatus').textContent='Starting your remote Chromium session…';
+ const launchButton=$('unrestrictedLaunchForm').querySelector('button[type="submit"]');
+ launchButton.disabled=true;$('unrestrictedStatus').textContent='Starting your remote Chromium session…';
  try{
   const response=await fetch('/api/browser/session',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({url:destination})});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Browser could not start.');
-  sessionStorage.setItem(CLOUD_SESSION_STORAGE,data.sessionId);popup.location.replace(data.liveViewUrl);$('unrestrictedEnd').disabled=false;
-  $('unrestrictedStatus').textContent='Browser opened for '+data.initialUrl+'. Close it when finished, then end the session here.';
- }catch(error){popup.close();$('unrestrictedStatus').textContent=error.message;if(responseStatus401(error))setUnrestrictedView(false)}
- finally{$('unrestrictedLaunchForm').querySelector('button[type="submit"]').disabled=false}
+  sessionStorage.setItem(CLOUD_SESSION_STORAGE,data.sessionId);
+  const view=$('unrestrictedLiveView')||document.createElement('iframe');view.id='unrestrictedLiveView';view.title='Private remote browser';view.allow='clipboard-read; clipboard-write; fullscreen';view.allowFullscreen=true;view.referrerPolicy='no-referrer';view.style.cssText='display:block;width:100%;height:min(72dvh,760px);min-height:420px;border:0;border-radius:14px;background:#111;margin-top:14px';view.src=data.liveViewUrl;
+  if(!view.isConnected)$('unrestrictedPanel').append(view);$('unrestrictedEnd').disabled=false;
+  $('unrestrictedStatus').textContent='Remote browser started for '+data.initialUrl+'. End the session when finished.';
+ }catch(error){$('unrestrictedStatus').textContent=error.message;if(responseStatus401(error))setUnrestrictedView(false)}
+ finally{launchButton.disabled=false}
 }
 function responseStatus401(error){return /sign in|unauthorized/i.test(error.message)}
 async function endUnrestrictedBrowser(){
